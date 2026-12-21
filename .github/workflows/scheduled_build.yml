@@ -17,7 +17,7 @@ run-name: Scheduled Build Trio (${{ github.ref_name }})
 
 on:
   schedule:
-    - cron: "43 6 * * 0" # Sundays at 06:43 UTC (Saturday night, US Central)
+    - cron: "43 6 * * 0" # Sundays at 06:43 UTC (12:43 AM Sunday, US Central)
   workflow_dispatch:
 
 jobs:
