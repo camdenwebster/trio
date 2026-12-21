@@ -1,0 +1,32 @@
+name: 4a. Scheduled Build Trio
+run-name: Scheduled Build Trio (${{ github.ref_name }})
+
+# Fork-only scheduled caller for "4. Build Trio".
+#
+# Trio 1.1.0 removed the cron trigger from build_trio.yml but kept
+# `workflow_call` with run_type "weekly" for a scheduled caller like this one.
+# With run_type "weekly", build_trio.yml:
+#   - syncs the fork from nightscout/Trio (unless SCHEDULED_SYNC is 'false'),
+#   - builds if the sync found new commits, or if this is the 2nd Sunday of
+#     the month (unless SCHEDULED_BUILD is 'false'), so TestFlight never
+#     expires,
+#   - otherwise cancels the run (grey), so a green check always means a build.
+#
+# Note: GitHub disables scheduled workflows after 60 days without repository
+# activity. If that happens, re-enable this workflow in the Actions tab.
+
+on:
+  schedule:
+    - cron: "43 6 * * 0" # Sundays at 06:43 UTC (12:43 AM Sunday, US Central)
+  workflow_dispatch:
+
+jobs:
+  build:
+    if: github.repository_owner != 'nightscout'
+    permissions:
+      contents: write
+      actions: write
+    uses: ./.github/workflows/build_trio.yml
+    with:
+      run_type: weekly
+    secrets: inherit
